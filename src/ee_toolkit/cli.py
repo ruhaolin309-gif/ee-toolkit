@@ -6,11 +6,14 @@ import argparse
 import sys
 
 from .core import (
+    e_series_values,
     format_si,
+    nearest_standard_value,
     parallel_resistance,
     parse_si_value,
     rc_cutoff_frequency,
     resistor_color_code,
+    resistor_combination,
     rl_cutoff_frequency,
     rlc_resonant_frequency,
     series_resistance,
@@ -18,6 +21,13 @@ from .core import (
     voltage_divider,
     voltage_gain_db,
 )
+
+# Component kind -> (unit symbol, default E series).
+_COMPONENT_KINDS = {
+    "resistor": ("Ω", "E24"),
+    "capacitor": ("F", "E12"),
+    "inductor": ("H", "E12"),
+}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -65,6 +75,63 @@ def build_parser() -> argparse.ArgumentParser:
         "resistor", help="decode a four- or five-band resistor color code"
     )
     resistor.add_argument("colors", nargs="+", help="for example: yellow violet red gold")
+
+    standard = subparsers.add_parser(
+        "standard", help="nearest standard component value (E6/E12/E24/E96)"
+    )
+    standard.add_argument("value", help="for example: 9.6k, 105n, 4.6m")
+    standard.add_argument(
+        "--kind",
+        choices=sorted(_COMPONENT_KINDS),
+        default="resistor",
+        help="component kind (default: resistor)",
+    )
+    standard.add_argument(
+        "--series",
+        default=None,
+        help="E series, for example E96 (default depends on --kind)",
+    )
+
+    standard_values = subparsers.add_parser(
+        "standard-values", help="list one decade of standard values"
+    )
+    standard_values.add_argument(
+        "--kind",
+        choices=sorted(_COMPONENT_KINDS),
+        default="resistor",
+        help="component kind (default: resistor)",
+    )
+    standard_values.add_argument(
+        "--series",
+        default=None,
+        help="E series, for example E96 (default depends on --kind)",
+    )
+    standard_values.add_argument(
+        "--decade",
+        type=int,
+        default=3,
+        help="power of ten the decade starts at (default: 3, i.e. 1k-9.1k)",
+    )
+
+    combine = subparsers.add_parser(
+        "combine", help="approximate a resistance with standard resistors"
+    )
+    combine.add_argument("target", help="target resistance, for example: 15k")
+    combine.add_argument(
+        "--series", default="E24", help="E series (default: E24)"
+    )
+    combine.add_argument(
+        "--topology",
+        choices=("best", "series", "parallel"),
+        default="best",
+        help="combination topology (default: best)",
+    )
+    combine.add_argument(
+        "--max-components",
+        type=int,
+        default=2,
+        help="maximum number of resistors, 1-3 (default: 2)",
+    )
 
     return parser
 
@@ -124,6 +191,44 @@ def main(argv: list[str] | None = None) -> int:
                 f"{format_si(result['minimum_ohm'], 'Ω')} to "
                 f"{format_si(result['maximum_ohm'], 'Ω')}"
             )
+        elif args.command == "standard":
+            unit, default_series = _COMPONENT_KINDS[args.kind]
+            series = args.series or default_series
+            target = parse_si_value(args.value)
+            result = nearest_standard_value(target, series)
+            error = (result - target) / target * 100.0
+            print(
+                f"Nearest {series.upper()} {args.kind} value: "
+                f"{format_si(result, unit)}"
+            )
+            print(f"Error: {error:+.3g}%")
+        elif args.command == "standard-values":
+            unit, default_series = _COMPONENT_KINDS[args.kind]
+            series = args.series or default_series
+            values = e_series_values(series, args.decade)
+            print(
+                f"{series.upper()} {args.kind} values: "
+                + ", ".join(format_si(value, unit) for value in values)
+            )
+        elif args.command == "combine":
+            result = resistor_combination(
+                parse_si_value(args.target),
+                args.series,
+                max_components=args.max_components,
+                topology=args.topology,
+            )
+            values = result["values_ohm"]
+            assert isinstance(values, tuple)
+            joiner = " + " if result["topology"] == "series" else " || "
+            print(
+                f"Best {result['topology']} combination: "
+                + joiner.join(format_si(value, "Ω") for value in values)
+            )
+            print(
+                "Equivalent resistance: "
+                f"{format_si(result['equivalent_ohm'], 'Ω')}"
+            )
+            print(f"Error: {result['error_percent']:+.3g}%")
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

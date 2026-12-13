@@ -1,15 +1,22 @@
 """EE Toolkit: small, dependency-free electrical engineering calculators."""
 
 from .core import (
+    STANDARD_SERIES,
     capacitive_reactance,
+    e_series_values,
     format_si,
     inductive_reactance,
+    nearest_capacitor_value,
+    nearest_inductor_value,
+    nearest_resistor_value,
+    nearest_standard_value,
     parallel_resistance,
     parallel_rlc_quality_factor,
     parse_si_value,
     power_gain_db,
     rc_cutoff_frequency,
     resistor_color_code,
+    resistor_combination,
     rl_cutoff_frequency,
     rlc_resonant_frequency,
     series_resistance,
@@ -19,19 +26,26 @@ from .core import (
     voltage_gain_db,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
+    "STANDARD_SERIES",
     "__version__",
     "capacitive_reactance",
+    "e_series_values",
     "format_si",
     "inductive_reactance",
+    "nearest_capacitor_value",
+    "nearest_inductor_value",
+    "nearest_resistor_value",
+    "nearest_standard_value",
     "parallel_resistance",
     "parallel_rlc_quality_factor",
     "parse_si_value",
     "power_gain_db",
     "rc_cutoff_frequency",
     "resistor_color_code",
+    "resistor_combination",
     "rl_cutoff_frequency",
     "rlc_resonant_frequency",
     "series_resistance",
