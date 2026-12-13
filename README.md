@@ -14,6 +14,8 @@
 - 电压增益与功率增益（dB）
 - 平衡三相负载的有功、无功和视在功率
 - 四环、五环电阻色环识别
+- 标准元件值（E6/E12/E24/E96）就近匹配：电阻、电容、电感
+- 用 1–3 只标准电阻串联/并联逼近目标阻值，并给出误差百分比
 
 ## 快速开始
 
@@ -43,6 +45,19 @@ ee-toolkit parallel 1k 1k
 ee-toolkit rlc 10m 100n
 ee-toolkit three-phase 400 10 0.8
 ee-toolkit resistor yellow violet red gold
+ee-toolkit standard 9.6k                  # 最近的 E24 电阻值
+ee-toolkit standard 105n --kind capacitor # 最近的 E12 电容值
+ee-toolkit standard-values --series E12 --decade 3
+ee-toolkit combine 5k                     # 标准电阻组合逼近 5 kΩ
+ee-toolkit combine 7.7k --series E12 --topology series
+```
+
+`combine` 输出示例：
+
+```text
+Best parallel combination: 10 kΩ || 10 kΩ
+Equivalent resistance: 5 kΩ
+Error: +0%
 ```
 
 也可以不安装，直接在仓库目录运行：
@@ -70,6 +85,23 @@ frequency = rc_cutoff_frequency(resistance, capacitance)
 print(format_si(frequency, "Hz"))  # 159.2 Hz
 ```
 
+标准值匹配与电阻组合：
+
+```python
+from ee_toolkit import (
+    nearest_capacitor_value,
+    nearest_resistor_value,
+    resistor_combination,
+)
+
+print(nearest_resistor_value(9_600))        # 10000.0（E24）
+print(nearest_capacitor_value(105e-9))      # 1e-07（E12，即 100 nF）
+
+result = resistor_combination(7_700, "E12", topology="series")
+print(result["values_ohm"])                 # (6800.0, 820.0)
+print(result["error_percent"])              # 约 -1.04
+```
+
 ## 公式说明
 
 主要公式、变量含义和适用条件见 [docs/formulas.md](docs/formulas.md)。
@@ -85,7 +117,7 @@ python -m unittest discover -s tests -v
 
 ## 路线图
 
-- [ ] 标准电阻值（E12/E24）就近匹配
+- [x] 标准电阻值（E6/E12/E24/E96）就近匹配与组合搜索
 - [ ] 一阶 RC/RL 阶跃响应采样
 - [ ] Bode 图数据导出（CSV）
 - [ ] 变压器变比与效率计算

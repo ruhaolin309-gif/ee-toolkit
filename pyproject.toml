@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ee-toolkit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Dependency-free electrical engineering calculators for coursework and labs"
 readme = "README.md"
 requires-python = ">=3.10"
