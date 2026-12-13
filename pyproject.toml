@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ee-toolkit"
+version = "0.1.0"
+description = "Dependency-free electrical engineering calculators for coursework and labs"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "HaoLin Ru" }
+]
+keywords = ["electrical-engineering", "circuit", "calculator", "education"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Education",
+  "Topic :: Scientific/Engineering",
+]
+
+[project.scripts]
+ee-toolkit = "ee_toolkit.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ruhaolin309-gif/ee-toolkit"
+Repository = "https://github.com/ruhaolin309-gif/ee-toolkit"
+
+[tool.setuptools.packages.find]
+where = ["src"]
