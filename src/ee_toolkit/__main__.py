@@ -1,4 +1,4 @@
-"""Allow ``python -m ee_toolkit``."""
+"""Allow running EE Toolkit as ``python -m ee_toolkit``."""
 
 from .cli import main
 

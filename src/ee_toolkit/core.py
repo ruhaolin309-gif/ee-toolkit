@@ -659,3 +659,55 @@ def resistor_combination(
         "error_percent": error_percent,
         "absolute_error_percent": abs(error_percent),
     }
+
+
+def synchronous_speed_rpm(frequency_hz: float, poles: int) -> float:
+    """Return the synchronous speed of an AC machine in rpm.
+
+    ``poles`` is the total number of magnetic poles (2, 4, 6, ...).
+    Example: a 4-pole machine on 50 Hz runs synchronously at 1500 rpm.
+    """
+    frequency_hz = _positive("frequency_hz", frequency_hz)
+    if not isinstance(poles, int) or poles < 2 or poles % 2:
+        raise ValueError("poles must be an even integer of at least 2")
+    return 120.0 * frequency_hz / poles
+
+
+def slip_percent(synchronous_rpm: float, rotor_rpm: float) -> float:
+    """Return induction-motor slip as a percentage of synchronous speed."""
+    synchronous_rpm = _positive("synchronous_rpm", synchronous_rpm)
+    if not math.isfinite(rotor_rpm) or rotor_rpm < 0:
+        raise ValueError("rotor_rpm must be a non-negative finite number")
+    return (synchronous_rpm - rotor_rpm) / synchronous_rpm * 100.0
+
+
+def rotor_speed_rpm(synchronous_rpm: float, slip_percent_value: float) -> float:
+    """Return rotor speed in rpm for a given slip percentage."""
+    synchronous_rpm = _positive("synchronous_rpm", synchronous_rpm)
+    if not math.isfinite(slip_percent_value):
+        raise ValueError("slip_percent_value must be finite")
+    return synchronous_rpm * (1.0 - slip_percent_value / 100.0)
+
+
+def angular_velocity_rad_s(speed_rpm: float) -> float:
+    """Convert rotational speed from rpm to radians per second."""
+    if not math.isfinite(speed_rpm):
+        raise ValueError("speed_rpm must be finite")
+    return speed_rpm * 2.0 * math.pi / 60.0
+
+
+def torque_nm(power_w: float, speed_rpm: float) -> float:
+    """Return shaft torque in N·m from shaft power (W) and speed (rpm)."""
+    if not math.isfinite(power_w):
+        raise ValueError("power_w must be finite")
+    speed_rpm = _positive("speed_rpm", speed_rpm)
+    return power_w / angular_velocity_rad_s(speed_rpm)
+
+
+def shaft_power_w(torque_nm_value: float, speed_rpm: float) -> float:
+    """Return shaft power in watts from torque (N·m) and speed (rpm)."""
+    if not math.isfinite(torque_nm_value):
+        raise ValueError("torque_nm_value must be finite")
+    if not math.isfinite(speed_rpm):
+        raise ValueError("speed_rpm must be finite")
+    return torque_nm_value * angular_velocity_rad_s(speed_rpm)

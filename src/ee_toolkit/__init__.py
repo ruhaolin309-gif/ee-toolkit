@@ -2,6 +2,7 @@
 
 from .core import (
     STANDARD_SERIES,
+    angular_velocity_rad_s,
     capacitive_reactance,
     e_series_values,
     format_si,
@@ -17,20 +18,26 @@ from .core import (
     rc_cutoff_frequency,
     resistor_color_code,
     resistor_combination,
+    rotor_speed_rpm,
+    shaft_power_w,
+    slip_percent,
     rl_cutoff_frequency,
     rlc_resonant_frequency,
     series_resistance,
+    synchronous_speed_rpm,
     series_rlc_quality_factor,
     three_phase_power,
+    torque_nm,
     voltage_divider,
     voltage_gain_db,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "STANDARD_SERIES",
     "__version__",
+    "angular_velocity_rad_s",
     "capacitive_reactance",
     "e_series_values",
     "format_si",
@@ -46,11 +53,16 @@ __all__ = [
     "rc_cutoff_frequency",
     "resistor_color_code",
     "resistor_combination",
+    "rotor_speed_rpm",
+    "shaft_power_w",
+    "slip_percent",
     "rl_cutoff_frequency",
     "rlc_resonant_frequency",
     "series_resistance",
+    "synchronous_speed_rpm",
     "series_rlc_quality_factor",
     "three_phase_power",
+    "torque_nm",
     "voltage_divider",
     "voltage_gain_db",
 ]

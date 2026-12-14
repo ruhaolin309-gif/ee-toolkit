@@ -17,6 +17,9 @@ from .core import (
     rl_cutoff_frequency,
     rlc_resonant_frequency,
     series_resistance,
+    slip_percent,
+    synchronous_speed_rpm,
+    torque_nm,
     three_phase_power,
     voltage_divider,
     voltage_gain_db,
@@ -133,6 +136,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="maximum number of resistors, 1-3 (default: 2)",
     )
 
+    motor = subparsers.add_parser(
+        "motor", help="induction-motor synchronous speed, slip and torque"
+    )
+    motor.add_argument("frequency_hz", type=float, help="supply frequency, e.g. 50")
+    motor.add_argument("poles", type=int, help="total magnetic poles, e.g. 4")
+    motor.add_argument(
+        "--rotor-rpm", type=float, default=None, help="rotor speed for slip"
+    )
+    motor.add_argument(
+        "--power", default=None, help="shaft power for torque, e.g. 7.5k"
+    )
+
     return parser
 
 
@@ -229,6 +244,15 @@ def main(argv: list[str] | None = None) -> int:
                 f"{format_si(result['equivalent_ohm'], 'Ω')}"
             )
             print(f"Error: {result['error_percent']:+.3g}%")
+        elif args.command == "motor":
+            sync = synchronous_speed_rpm(args.frequency_hz, args.poles)
+            print(f"Synchronous speed: {sync:.6g} rpm")
+            if args.rotor_rpm is not None:
+                print(f"Slip: {slip_percent(sync, args.rotor_rpm):.4g}%")
+            if args.power is not None:
+                speed = args.rotor_rpm if args.rotor_rpm is not None else sync
+                torque = torque_nm(parse_si_value(args.power), speed)
+                print(f"Torque at {speed:.6g} rpm: {torque:.6g} N·m")
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

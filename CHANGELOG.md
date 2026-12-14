@@ -2,6 +2,14 @@
 
 本项目遵循语义化版本。
 
+## [0.3.0] - 2026-12-14
+
+### Added
+
+- 异步电机计算：同步转速（`synchronous_speed_rpm`）、转差率（`slip_percent`）、转子转速（`rotor_speed_rpm`）、角速度（`angular_velocity_rad_s`），以及转矩与轴功率互换（`torque_nm`、`shaft_power_w`），含参数校验
+- 命令行新增 `motor` 子命令，例如 `ee-toolkit motor 50 4 --rotor-rpm 1440 --power 7.5k`
+- 电机公式说明与单元测试
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

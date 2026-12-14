@@ -16,6 +16,7 @@
 - 四环、五环电阻色环识别
 - 标准元件值（E6/E12/E24/E96）就近匹配：电阻、电容、电感
 - 用 1–3 只标准电阻串联/并联逼近目标阻值，并给出误差百分比
+- 异步电机同步转速、转差率、转子转速与转矩/轴功率换算
 
 ## 快速开始
 
@@ -50,6 +51,7 @@ ee-toolkit standard 105n --kind capacitor # 最近的 E12 电容值
 ee-toolkit standard-values --series E12 --decade 3
 ee-toolkit combine 5k                     # 标准电阻组合逼近 5 kΩ
 ee-toolkit combine 7.7k --series E12 --topology series
+ee-toolkit motor 50 4 --rotor-rpm 1440 --power 7.5k  # 50 Hz、4 极电机
 ```
 
 `combine` 输出示例：
@@ -121,7 +123,7 @@ python -m unittest discover -s tests -v
 - [ ] 一阶 RC/RL 阶跃响应采样
 - [ ] Bode 图数据导出（CSV）
 - [ ] 变压器变比与效率计算
-- [ ] 电机转速、转矩与功率换算
+- [x] 电机转速、转矩与功率换算
 - [ ] 中英文命令行输出切换
 
 ## 参与贡献
